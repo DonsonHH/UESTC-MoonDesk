@@ -116,8 +116,9 @@ function setTheme(mode){
   $('appearance').replaceChildren(glyph(({dark:'moon',light:'sun',system:'monitor'})[mode]));
   for(const option of $('themeMenu').children)option.setAttribute('aria-pressed',String(mode===option.dataset.theme));
 }
+const workspaceMenus=[['appearance','themeMenu'],['mobileProfile','profileMenu']];
 function closeMenus(focus=false){
-  for(const [trigger,menu] of [['appearance','themeMenu'],['mobileProfile','profileMenu']]){
+  for(const [trigger,menu] of workspaceMenus){
     if(!$(menu).hidden&&focus)$(trigger).focus();
     $(menu).hidden=true;$(trigger).setAttribute('aria-expanded','false');
   }
@@ -197,7 +198,7 @@ function renderCounts(rows){
 }
 
 for(const i of document.querySelectorAll('[data-i]'))i.replaceWith(glyph(i.dataset.i));
-for(const [trigger,menu] of [['appearance','themeMenu'],['mobileProfile','profileMenu']]){
+for(const [trigger,menu] of workspaceMenus){
   $(trigger).onclick=()=>{
     const open=$(menu).hidden;
     closeMenus();

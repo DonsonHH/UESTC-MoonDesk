@@ -32,7 +32,7 @@ input,textarea,select{
   border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:var(--soft);
 }
 select{width:auto;max-width:100%}
-input::placeholder,textarea::placeholder{color:var(--muted);opacity:.84}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 button,summary{cursor:pointer}
 button{
   display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;
@@ -40,8 +40,9 @@ button{
 }
 button:disabled{opacity:.58;cursor:not-allowed}
 button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
-  outline:3px solid color-mix(in srgb,var(--accent) 42%,transparent);outline-offset:3px;
+  outline:3px solid var(--accent);outline-offset:3px;
 }
+.heading button:focus-visible,body:has(.welcome:not([hidden])) .brand:focus-visible{outline-color:#ffdc91}
 input:focus:not([type=checkbox],[type=radio]),textarea:focus,select:focus{
   background:var(--white);outline:0;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 13%,transparent);
 }
@@ -86,7 +87,7 @@ main{padding:36px 0 60px}
 /* Login */
 body:has(.welcome:not([hidden])){background:var(--white)}
 body:has(.welcome:not([hidden])) header{position:absolute;inset:0 0 auto;z-index:1;background:none;border:none}
-body:has(.welcome:not([hidden])) .top{width:100%;padding:0 clamp(36px,5vw,92px);min-height:112px}
+body:has(.welcome:not([hidden])) .top{width:min(100%,1920px);padding:0 clamp(36px,5vw,92px);min-height:112px}
 body:has(.welcome:not([hidden])) .brand,body:has(.welcome:not([hidden])) .brand svg{color:#fff}
 main:has(.welcome:not([hidden])){width:100%;padding:0}
 .welcome{display:grid;grid-template-columns:51% 49%;min-height:100svh;padding:16px}
@@ -215,6 +216,7 @@ output{display:block;user-select:all;overflow-wrap:anywhere;font:16px/1.6 ui-mon
   main{padding-top:19px}
   body:has(.welcome:not([hidden])) .top{min-height:68px;padding:0 23px}
   body:has(.welcome:not([hidden])) .secondary-link{color:#fff}
+  body:has(.welcome:not([hidden])) .secondary-link:focus-visible{outline-color:#ffdc91}
   .welcome{display:block;padding:0;min-height:0}
   .scene{min-height:0;height:clamp(220px,33svh,310px);border-radius:0;background-position:center 14%;background-size:max(100%,400px) auto}
   .scene:before{background:linear-gradient(180deg,#0d113e7a,transparent 59%),linear-gradient(95deg,#14164280,transparent 76%)}

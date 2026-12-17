@@ -10,7 +10,6 @@ if($('showPassword')){
   function showPassword(visible){
     password.type=visible?'text':'password';
     reveal.setAttribute('aria-pressed',String(visible));
-    reveal.setAttribute('aria-label',visible?'隐藏密码':'显示密码');
   }
   reveal.onclick=()=>showPassword(password.type==='password');
   window.addEventListener('pagehide',()=>showPassword(false));

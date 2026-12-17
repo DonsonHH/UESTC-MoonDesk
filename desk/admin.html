@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,nofollow">
+<title>晚安成电 · 管理中心</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/admin/assets/desk.css">
+<script src="/admin/assets/desk.js" defer></script>
+<script src="/admin/assets/admin.js" defer></script>
+</head>
+<body>
+<header><div class="top">
+  <a class="brand" href="/admin"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#6553cc"/><path d="M21 8a12 12 0 1 0 11 17A12 12 0 0 1 21 8Z" fill="#fff"/><path d="m28 8 1.4 4.6L34 14l-4.6 1.4L28 20l-1.4-4.6L22 14l4.6-1.4z" fill="#ffe291"/></svg>晚安成电</a>
+  <nav hidden id="nav"><a href="/admin/today">今日登记</a><a id="adminNav" href="/admin">账号管理</a></nav>
+  <div class="edge"><span id="identity"></span><button hidden class="plain" id="logout">退出</button><a class="secondary-link" id="official" href="https://jzsz.uestc.edu.cn/daily-checkin-h5/index.html?appId=294#/pages/student/fill-out-today/home/index" target="_blank" rel="noopener noreferrer">打开校方确认页 <span aria-hidden="true">↗</span></a></div>
+</div></header>
+<main>
+<section id="work" hidden>
+  <div class="heading"><div><p id="date"></p><h1>今日登记 <span class="count" id="total">0</span></h1></div><button class="ghost" id="refresh">↻ 刷新</button></div>
+  <div class="panel">
+    <form id="add" class="entry"><input name="text" aria-label="姓名或学号" maxlength="450" placeholder="输入姓名或 13 位学号，多人用空格分隔" required><button class="primary">＋ 登记</button></form>
+    <div class="filters" id="filters" aria-label="按情况筛选">
+      <button type="button" aria-pressed="true" data-status="all">全部</button>
+      <button type="button" aria-pressed="false" data-status="pending">待核对</button>
+      <button type="button" aria-pressed="false" data-status="exception">异常</button>
+      <button type="button" aria-pressed="false" data-status="normal">正常</button>
+    </div>
+    <div id="rows"></div>
+  </div>
+  <p class="note">这里仅记录当天情况。请在<a href="https://jzsz.uestc.edu.cn/daily-checkin-h5/index.html?appId=294#/pages/student/fill-out-today/home/index" target="_blank" rel="noopener noreferrer">校方确认页 ↗</a>按实际情况提交。</p>
+  <details id="qq" hidden><summary>QQ 私聊指令</summary><p>发「未签到 张三 李四」登记，发「撤销 张三」更正，发「查询」核对。仅与你绑定的 QQ 同步。</p></details>
+</section>
+<section id="accounts" hidden>
+  <div class="heading"><div><p>工作人员</p><h1>账号管理 <span class="count" id="accountCount">0</span></h1></div><button class="primary" id="open">＋ 开通账号</button></div>
+  <div class="panel" id="users"></div>
+  <p class="note">工作人员仅能查看自己的名单。激活码有效期为 24 小时，只能使用一次。</p>
+</section>
+<div class="error" id="problem" role="alert"></div>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><h2 id="modalTitle">开通账号</h2>
+<form method="dialog" id="create"><label>显示名称<input required name="label" maxlength="24" placeholder="例如 一组组长"></label><label>账号<input required name="user" pattern="[a-z0-9][a-z0-9_.\-]{2,31}" maxlength="32" placeholder="3–32 位小写字母、数字或 ._-"></label></form>
+<p id="message"></p>
+<fieldset id="choices" hidden><legend>选择当日情况</legend>
+<label><input type="radio" name="status" value="pending">待核对</label>
+<label><input type="radio" name="status" value="normal">情况正常</label>
+<label><input type="radio" name="status" value="exception">情况异常</label>
+</fieldset><output id="invite" hidden></output><p id="modalError" class="error" role="alert"></p>
+<div class="buttons"><button id="cancel" class="ghost">取消</button><button id="accept" class="primary">确认</button></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

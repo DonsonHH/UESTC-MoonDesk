@@ -5,9 +5,9 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from qq_inbox import create_site
-from test_desktop import LOCAL_ORIGIN, private_client
-from test_qq_inbox import BOT, LOCAL, ORIGIN, Client, Response
+from moondesk.qq_inbox import create_site
+from tests.test_desktop import LOCAL_ORIGIN, private_client
+from tests.test_qq_inbox import BOT, LOCAL, ORIGIN, Client, Response
 
 INITIAL = "synthetic-admin-activation-only"
 PASSWORD = "Synthetic-sample-2026"
@@ -40,7 +40,7 @@ class Desk(unittest.TestCase):
             lambda *_: None,
             clock=lambda: self.now,
         )
-        from staff import bootstrap
+        from moondesk.staff import bootstrap
 
         bootstrap(self.root, self.now)
         self.admin = private_client(self.root, lambda: self.now)
@@ -143,7 +143,7 @@ class Desk(unittest.TestCase):
 
     def test_qq_updates_admin_without_exposing_data_to_staff(self):
         self.member()
-        from test_qq_inbox import PrivateInbox
+        from tests.test_qq_inbox import PrivateInbox
 
         qq = PrivateInbox()
         qq.now = self.now

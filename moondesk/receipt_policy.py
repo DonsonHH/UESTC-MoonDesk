@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from qq_inbox import LOCAL
+from moondesk.qq_inbox import LOCAL
 
 
 class ReceiptConflict(ValueError):

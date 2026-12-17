@@ -41,6 +41,7 @@ async function call(name,data){
   return body;
 }
 function clearView(){
+  closeWorkspace();
   me=null;state=null;serial++;$('rows').replaceChildren();$('users')?.replaceChildren();$('add').reset();
   for(const id of ['work','accounts','nav','logout'])if($(id))$(id).hidden=true;
   $('identity').textContent='';$('modal').close();if($('invite'))$('invite').textContent='';
@@ -48,11 +49,186 @@ function clearView(){
 function action(text,run,cl='plain'){
   const b=node('button',text,cl); b.type='button'; b.addEventListener('click',run); return b;
 }
+// Local SVG icons share one stroke weight. No font, network or HTML injection.
+const icons={
+  home:'M3 4h7v7H3zM14 4h7v4h-7zM3 15h7v5H3zM14 12h7v8h-7z',
+  users:'M15 20v-1a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v1M8.5 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8M16 4a3.5 3.5 0 0 1 0 7m2 3a5 5 0 0 1 4 5v1',
+  history:'M3 4v5h5M3 9a9.2 9.2 0 1 1 .2 7M12 7v5l3 2',
+  sliders:'M3 7h3m5 0h10M3 17h10m5 0h3M8.5 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5m7 10a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5',
+  help:'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M9 9a3 3 0 1 1 4.5 2.6C12 12.5 12 13 12 14m0 3h.01',
+  shield:'m12 2 8 3v6c0 5-3 8-8 11-5-3-8-6-8-11V5zM8.5 12l2.5 2.5 5-5',
+  sidebar:'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM9 4v16',
+  calendar:'M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3ZM7 3v4m10-4v4M3 10h18m-13 5h.1m4 0h.1m4 0h.1',
+  monitor:'M5 4h14q2 0 2 2v10H3V6q0-2 2-2ZM12 16v4M8 20h8',
+  sun:'M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10m0-5v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+  moon:'M20.5 14.7A9 9 0 0 1 9.3 3.5a9 9 0 1 0 11.2 11.2Z',
+  logout:'M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m-1-8h12m-5-5 5 5-5 5',
+  refresh:'M20 4v6h-6m6.2-.5A8.5 8.5 0 1 0 20 16',
+  plus:'M5 12h14M12 5v14', search:'M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14m5 12 6 6',
+  edit:'m4 16 12-12a2.83 2.83 0 0 1 4 4L8 20l-5 1ZM14 6l4 4',
+  trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+  clock:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 7v5l3.5 2',
+  next:'m9 6 6 6-6 6', external:'M6 18 18 6M7 6h11v11',
+  book:'M12 6C8 4 6 4 2 4v15c4 0 6 0 10 2 4-2 6-2 10-2V4c-4 0-6 0-10 2Zm0 0v15',
+  check:'m5 12 4 4L19 6',link:'m10 14 4-4m-4-3 2-2a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 0 1-7-7l2-2',
+};
+function svgPart(tag,attrs){
+  const part=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attrs))part.setAttribute(key,value);
+  return part;
+}
+function glyph(name){
+  const svg=svgPart('svg',{viewBox:'0 0 24 24',width:20,height:20,'aria-hidden':true,class:'ico'});
+  svg.append(svgPart('path',{d:icons[name]}));return svg;
+}
+function avatar(label){
+  const initial=/^\d/.test(label)?'号':Array.from(label)[0]||'·';
+  return node('span',initial,'avatar hue-'+(initial.codePointAt(0)%5));
+}
+function emptyArt(){
+  const s=svgPart('svg',{viewBox:'0 0 154 112',width:154,height:112,'aria-hidden':true,class:'empty-art'});
+  for(const [d,fill] of [
+    ['M12 81Q7 62 25 45t42-16q30-25 58-4t10 58Q92 112 12 81','var(--wash)'],
+    ['M31 89l9-66q1-6 8-6h49q6 0 8 7l8 67Z','#a09ae5'],
+    ['M33 83l9-51q1-8 8-8h47q5 0 6 7l-9 58Z','var(--white)'],
+    ['M51 14q1-4 5-4h21q4 0 4 5l-1 10H49Z','#635ad0'],
+    ['M24 69h31l7 10h28l8-10h31l-3 19q-1 8-10 8H38q-9 0-10-8Z','#756ed3'],
+    ['M96 58l27-33 9 8-28 32-12 4Z','#ffc76b'],
+    ['M93 64l4 4-6 2Z','#343465'],
+    ['M22 20l2 7 7 2-7 2-2 7-2-7-7-2 7-2zm106 28 2 4 4 2-4 1-2 5-1-5-5-1 5-2Z','#f5b451'],
+  ])s.append(svgPart('path',{d,fill}));
+  s.append(svgPart('path',{d:'M53 40h36M51 51h28M49 62h17',stroke:'#afa8e5','stroke-width':3,'stroke-linecap':'round'}));
+  return s;
+}
 function clear(message,kind=''){
-  const empty=node('div','','empty');const icon=node('div',kind==='admin'?'＋':'☾','empty-icon');
-  empty.append(icon,node('h3',message),node('p',kind==='admin'?'开通后，将一次性激活码私下交给对应工作人员。':'有需要核对的成员时，在上方登记。'));
+  const empty=node('div','','empty');
+  empty.append(emptyArt(),node('h3',message),node('p',kind==='admin'?'开通后，将激活码私下交给工作人员。':'需要核对情况时，可登记姓名或学号。'));
   return empty;
 }
+function noResults(reset){
+  const empty=node('div','','empty simple');
+  empty.append(glyph('search'),node('h3','没有符合条件的记录'),action('清除筛选',reset,'plain'));
+  return empty;
+}
+function setTheme(mode){
+  if(!['dark','light','system'].includes(mode))mode='system';
+  document.body.dataset.appearance=mode;
+  $('appearance').replaceChildren(glyph(({dark:'moon',light:'sun',system:'monitor'})[mode]));
+  for(const option of $('themeMenu').children)option.setAttribute('aria-pressed',String(mode===option.dataset.theme));
+}
+function closeMenus(focus=false){
+  for(const [trigger,menu] of [['appearance','themeMenu'],['mobileProfile','profileMenu']]){
+    if(!$(menu).hidden&&focus)$(trigger).focus();
+    $(menu).hidden=true;$(trigger).setAttribute('aria-expanded','false');
+  }
+}
+function activateView(move=false){
+  if(!me)return;
+  const key=location.hash.slice(1);
+  const views=[...document.querySelectorAll('[data-screen]')];
+  const view=views.find(v=>v.dataset.screen===key && key!=='accounts'&&!managing)?.dataset.screen||
+    (key==='help'?'help':managing?'accounts':'today');
+  for(const panel of views)panel.hidden=panel.dataset.screen!==view;
+  $('work').hidden=managing||view==='help';
+  for(const link of $('nav').children){
+    if(link.dataset.view===view)link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  const current=views.find(v=>v.dataset.screen===view);
+  const title=current.querySelector('h1');
+  document.body.dataset.view=view;
+  if(move)$('toast').hidden=true;
+  document.title=title.textContent.trim()+' · 晚安成电';
+  closeMenus();
+  if(move){window.scrollTo(0,0);title.focus({preventScroll:true});}
+}
+function openWorkspace(){
+  $('gate').hidden=true;
+  if($('access'))$('access').hidden=true;
+  document.body.classList.add('signed');
+  $('workspace').hidden=$('nav').hidden=$('logout').hidden=false;
+  $('identity').textContent=$('mobileName').textContent=me.label;
+  $('profileLetter').textContent=$('mobileProfile').textContent=Array.from(me.label||'我')[0];
+  $('date').textContent=$('mobileDate').textContent=calendar.format(new Date());
+  let mode='system';
+  try{mode=localStorage.getItem('moondesk-display');}catch{}
+  setTheme(mode);
+  activateView();
+}
+function closeWorkspace(){
+  closeMenus();
+  $('workspace').hidden=$('helpView').hidden=true;
+  $('addDialog').close();$('entryText').value='';$('listSearch').value='';
+  $('mobileName').textContent=$('profileLetter').textContent=$('mobileProfile').textContent='';
+  $('progressCard').replaceChildren();$('summaryCard').replaceChildren();
+  document.body.classList.remove('signed');
+}
+function markUpdated(){
+  $('updated').textContent='上次同步 '+timeFmt.format(new Date());
+  if(state)$('mobileDate').textContent=$('date').textContent;
+}
+function ring(done,total,caption='已确认'){
+  const wrap=node('div','','ring');
+  const svg=svgPart('svg',{viewBox:'0 0 100 100','aria-hidden':true});
+  const shape={cx:50,cy:50,r:43,fill:'none','stroke-width':9};
+  svg.append(svgPart('circle',{...shape,stroke:'var(--track)'}));
+  if(total&&done)svg.append(svgPart('circle',{...shape,stroke:'var(--ring)',pathLength:100,
+    'stroke-dasharray':(100*done/total)+' 100',transform:'rotate(-90 50 50)','stroke-linecap':'round'}));
+  const centre=node('div');
+  centre.append(node('strong',total?Math.floor(100*done/total)+'%':'—'),node('small',caption));
+  wrap.append(svg,centre);return wrap;
+}
+function lineItem(label,value,cl=''){
+  const item=node('div','','metric '+cl);
+  item.append(node('span',label),node('strong',value));return item;
+}
+function renderCounts(rows){
+  if($('schoolSection'))return;
+  const box=$('progressCard');
+  box.replaceChildren(node('h2','登记概况'));
+  const content=node('div','','progress-content breakdown');
+  const metrics=node('div','','metrics');
+  const checked=rows.filter(r=>r.status==='normal'||r.status==='exception').length;
+  content.append(ring(checked,rows.length,'已核对'),metrics);
+  for(const [id,label] of Object.entries(statusLabels)){
+    metrics.append(lineItem(label,rows.filter(r=>r.status===id).length,id));
+  }
+  box.append(content);
+}
+
+for(const i of document.querySelectorAll('[data-i]'))i.replaceWith(glyph(i.dataset.i));
+for(const [trigger,menu] of [['appearance','themeMenu'],['mobileProfile','profileMenu']]){
+  $(trigger).onclick=()=>{
+    const open=$(menu).hidden;
+    closeMenus();
+    $(menu).hidden=!open;$(trigger).setAttribute('aria-expanded',String(open));
+    if(open)$(menu).querySelector('button[aria-pressed=true],button').focus();
+  };
+}
+$('themeMenu').onclick=e=>{
+  const option=e.target.closest('button[data-theme]');
+  if(!option)return;
+  setTheme(option.dataset.theme);
+  try{localStorage.setItem('moondesk-display',option.dataset.theme);}catch{}
+  closeMenus(true);
+};
+document.addEventListener('click',e=>{if(!e.target.closest('#appearance,#mobileProfile,#themeMenu,#profileMenu'))closeMenus();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus(true);});
+window.addEventListener('hashchange',()=>activateView(true));
+$('collapse').onclick=()=>{
+  const compact=document.body.classList.toggle('narrow');
+  const btn=$('collapse');
+  btn.title=compact?'展开侧栏':'收起侧栏';
+  btn.setAttribute('aria-label',btn.title);btn.setAttribute('aria-expanded',String(!compact));
+};
+$('mobileLogout').onclick=()=>$('logout').click();
+$('aboutList').onclick=$('helpButton').onclick=()=>{
+  if(location.hash==='#help')location.hash=managing?'accounts':'today';
+  else location.hash='help';
+};
+$('listSearch').oninput=()=>{if(state)renderToday(state);};
+
+
 const statusLabels={pending:'待核对',normal:'情况正常',exception:'情况异常'};
 let filter='all';
 $('filters').addEventListener('click',e=>{
@@ -70,9 +246,10 @@ function editStatus(row,view){
   $('choices').querySelector('input:checked').focus();
 }
 function renderToday(v){
-  if(state?.day!==v.day)filter='all';
+  if(state?.day!==v.day){filter='all';$('listSearch').value='';}
   state=v;$('date').textContent=calendar.format(new Date(v.day+'T12:00:00+08:00'));
   $('total').textContent=v.rows.length;
+  renderCounts(v.rows);
   const list=$('rows'); list.replaceChildren();
   const labels={all:'全部',pending:'待核对',normal:'正常',exception:'异常'};
   for(const btn of $('filters').querySelectorAll('button')){
@@ -80,21 +257,29 @@ function renderToday(v){
     btn.setAttribute('aria-pressed',String(filter===key));
     btn.replaceChildren(document.createTextNode(labels[key]+' '),node('span',v.rows.filter(r=>key==='all'||r.status===key).length,'filter-count'));
   }
-  if(!v.rows.length){ list.append(clear('今天暂无登记')); return; }
-  const visible=v.rows.filter(r=>filter==='all'||r.status===filter);
-  if(!visible.length){list.append(node('div','当前筛选下没有登记','empty'));return;}
+  if(!v.rows.length){list.append(clear('今天还没有登记'));return;}
+  const query=$('listSearch').value.trim().toLowerCase();
+  const visible=v.rows.filter(r=>(filter==='all'||r.status===filter)&&r.name.toLowerCase().includes(query));
+  if(!visible.length){list.append(noResults(()=>{filter='all';$('listSearch').value='';renderToday(v);}));return;}
   for(const row of visible.reverse()){
     const item=node('div','','row');
     const meta=node('div','','person');
-    meta.append(node('strong',row.name),node('small',row.via+' · '+timeFmt.format(new Date(row.at*1000))));
+    meta.append(node('strong',row.name),node('small',row.via+'登记'));
+    const stamp=node('time',timeFmt.format(new Date(row.at*1000)),'stamp');
     const remove=action('撤销',()=>modal('撤销登记','从今天的登记中移除「'+row.name+'」？','撤销',async()=>{
       await change('remove',row.name,v); $('modal').close();
     }));
     const edit=action('修改',()=>editStatus(row,v));
     edit.setAttribute('aria-label','修改 '+row.name+' 的情况');
     remove.setAttribute('aria-label','撤销 '+row.name+' 的登记');
-    item.append(node('span',row.name.match(/^\d/) ? '号' : row.name[0],'avatar'),meta,
-      node('span',statusLabels[row.status],'tag '+row.status),edit,remove);
+    const tools=node('div','','row-tools');
+    edit.prepend(glyph('edit'));
+    remove.title='撤销登记';
+    remove.replaceChildren(glyph('trash'));
+    tools.append(edit,remove);
+    const who=node('div','','who');
+    who.append(avatar(row.name),meta);
+    item.append(who,stamp,node('span',statusLabels[row.status],'tag '+row.status),tools);
     list.append(item);
   }
 }
@@ -108,12 +293,13 @@ async function refresh(silent=false){
     if(managing)renderAccounts(data);
     else if(!state||state.version!==data.version||state.day!==data.day)renderToday(data);
     $('problem').textContent='';
+    markUpdated();
     if(!silent&&state&&$('refresh')===document.activeElement)say('已刷新');
   }catch(e){$('problem').textContent=e.message;}
   finally{if(request===serial)refreshing=false;}
 }
 function setSaving(active){
-  saving=active;
+  saving=active;$('entryText').disabled=active;
   for(const button of document.querySelectorAll('#add button,#rows button,#filters button,#refresh'))button.disabled=active;
 }
 async function change(action,text,view,status){
@@ -123,20 +309,37 @@ async function change(action,text,view,status){
   try{
     const data=await call('today',{action,text,day:view.day,version:view.version,status});
     if(!me)return;
-    if(action==='add')filter='all';
+    if(action==='add'){filter='all';$('listSearch').value='';}
     renderToday(data);$('problem').textContent='';
     say({add:'已更新今日登记',edit:'已保存 · '+statusLabels[status],remove:'已撤销登记'}[action]);
   }catch(e){retry=e.status===409;throw e;}
   finally{setSaving(false);if(retry)await refresh();}
 }
+const addDialog=$('addDialog');
+let entryDay;
+$('newEntry').onclick=()=>{
+  if(!state){say('名单尚未加载，请先刷新。');return;}
+  $('entryError').textContent='';
+  entryDay=state.day;addDialog.showModal();
+};
+$('closeEntry').onclick=()=>addDialog.close();
+addDialog.oncancel=e=>{if(saving)e.preventDefault();};
+addDialog.onclose=()=>{$('add').reset();$('entryError').textContent='';};
 $('add').onsubmit=async e=>{
   e.preventDefault();if(!state||saving)return;
-  const input=e.target.elements.text;
-  const text=input.value.trim();if(!text)return;
-  try{await change('add',text,state);if(input.value.trim()===text)input.value='';}
-  catch(err){$('problem').textContent=err.message;}
+  if(entryDay!==state.day){$('entryError').textContent='日期已变化，请关闭后重新登记。';return;}
+  const text=$('entryText').value.trim();
+  if(!text){$('entryError').textContent='请填写姓名或学号。';return;}
+  const day=state.day;
+  $('entryError').textContent='';
+  try{
+    await change('add',text,state);
+    if(me&&state?.day===day){markUpdated();addDialog.close();}
+  }catch(err){$('entryError').textContent=err.message;}
 };
+
 function modal(title,message,accept,run,create=false){
+  $('modal').classList.toggle('destructive',accept==='撤销'||accept==='确认停用');
   $('choices').hidden=true;
   $('modalTitle').textContent=title;$('message').textContent=message;
   $('modalError').textContent='';if($('create'))$('create').hidden=!create;$('create')?.reset();
@@ -183,18 +386,11 @@ async function start(){
   catch(e){if(e.status!==401)$('problem').textContent=e.message;}
   if(!me){if(desktop)$('problem').textContent='请双击桌面的 MoonDesk 管理中心重新进入。';else $('loginButton').disabled=false;return;}
   if(managing&&!me.admin){location.replace('/desk/today');return;}
-  if(!desktop&&page!=='/desk/today')history.replaceState(null,'','/desk/today');
-  $('logout').hidden=false;
-  if(desktop){
-    $('nav').hidden=$('qq').hidden=false;
-    $('nav').querySelectorAll('a')[managing?1:0].setAttribute('aria-current','page');
-  }else $('access').hidden=true;
-  $('identity').textContent=me.label;
-  $(managing?'accounts':'work').hidden=false;
-  document.title=(managing?'账号管理':'今日登记')+' · 晚安成电';
+  if(!desktop&&page!=='/desk/today')history.replaceState(null,'','/desk/today'+location.hash);
+  openWorkspace();
   await refresh();
 }
 window.addEventListener('pageshow',e=>{if(e.persisted){clearView();location.reload();}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)refresh(true);});
-setInterval(()=>{if(!document.hidden&&me&&!$('modal').open)refresh(true);},30000);
+setInterval(()=>{if(!document.hidden&&me&&!$('modal').open&&!$('addDialog').open)refresh(true);},30000);
 window.addEventListener('DOMContentLoaded',start);

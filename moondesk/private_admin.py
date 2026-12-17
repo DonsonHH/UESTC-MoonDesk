@@ -9,8 +9,8 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from flask import abort, jsonify, redirect, request
 
-from qq_inbox import Inbox
-from staff import create_desk, digest
+from moondesk.qq_inbox import Inbox
+from moondesk.staff import create_desk, digest
 
 LOCAL_ORIGIN = "http://127.0.0.1:8473"
 LOCAL_COOKIE = "moon_private_desktop"

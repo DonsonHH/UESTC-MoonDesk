@@ -12,34 +12,124 @@
 <script src="/admin/assets/admin.js" defer></script>
 </head>
 <body>
-<header><div class="top">
+<header id="gate" hidden><div class="top">
   <a class="brand" href="/admin"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M30.5 29A16 16 0 1 1 17 4.4 14 14 0 0 0 30.5 29Z" fill="currentColor"/><path d="m27 3 2.5 7.5L37 13l-7.5 2.5L27 23l-2.5-7.5L17 13l7.5-2.5Z" fill="#F6B951"/></svg><span>MoonDesk</span></a>
-  <nav hidden id="nav"><a href="/admin/today">今日登记</a><a id="adminNav" href="/admin">账号管理</a></nav>
-  <div class="edge"><span id="identity"></span><button hidden class="plain" id="logout">退出</button><a class="secondary-link" id="official" href="https://jzsz.uestc.edu.cn/daily-checkin-h5/index.html?appId=294#/pages/student/fill-out-today/home/index" target="_blank" rel="noopener noreferrer">校方确认页<svg class="ico " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+
+  <div class="edge"><a class="secondary-link" id="gateOfficial" href="https://jzsz.uestc.edu.cn/daily-checkin-h5/index.html?appId=294#/pages/student/fill-out-today/home/index" target="_blank" rel="noopener noreferrer">校方确认页<svg class="ico " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
 </div></header>
+<div id="workspace" hidden>
+  <aside class="rail" aria-label="工作台导航">
+    <a class="brand" href="/admin"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M30.5 29A16 16 0 1 1 17 4.4 14 14 0 0 0 30.5 29Z" fill="currentColor"/><path d="m27 3 2.5 7.5L37 13l-7.5 2.5L27 23l-2.5-7.5L17 13l7.5-2.5Z" fill="#F6B951"/></svg><span>MoonDesk</span></a>
+    <nav id="nav" aria-label="主导航">
+    <a href="/admin/today" data-view="today" aria-label="今日工作台" title="今日工作台"><i data-i="home"></i><span>今日工作台</span><b>今日</b></a>
+    <a href="/admin" data-view="accounts" aria-label="账号管理" title="账号管理"><i data-i="shield"></i><span>账号管理</span><b>管理</b></a>
+    <a href="/admin/today#help" data-view="help" aria-label="使用指南" title="使用指南"><i data-i="help"></i><span>使用指南</span><b>指南</b></a>
+    </nav>
+    <div class="nightscape" aria-hidden="true"></div>
+    <div class="account-strip">
+      <span id="profileLetter" class="profile-letter"></span>
+      <div class="profile-text"><strong id="identity"></strong><small>管理员</small></div>
+      <button id="logout" type="button" class="icon-btn" title="退出登录" aria-label="退出登录"><i data-i="logout"></i></button>
+    </div>
+  </aside>
+  <div class="bar">
+    <button id="collapse" class="icon-btn" type="button" title="收起侧栏" aria-label="收起侧栏" aria-expanded="true" aria-controls="nav"><i data-i="sidebar"></i></button>
+    <div class="work-date"><i data-i="calendar"></i><span id="date"></span></div>
+    <div class="bar-end">
+      <a class="secondary-link" id="official" href="https://jzsz.uestc.edu.cn/daily-checkin-h5/index.html?appId=294#/pages/student/fill-out-today/home/index" target="_blank" rel="noopener noreferrer">校方确认页<svg class="ico " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <button type="button" class="icon-btn" id="helpButton" title="使用帮助" aria-label="使用帮助"><i data-i="help"></i></button>
+      <button type="button" class="icon-btn" id="appearance" title="外观设置" aria-label="外观设置" aria-expanded="false" aria-controls="themeMenu"><i data-i="monitor"></i></button>
+      <div id="themeMenu" hidden>
+        <button type="button" data-theme="system"><i data-i="monitor"></i>跟随系统</button>
+        <button type="button" data-theme="light"><i data-i="sun"></i>浅色</button>
+        <button type="button" data-theme="dark"><i data-i="moon"></i>深色</button>
+      </div>
+      <button id="mobileProfile" class="profile-letter" aria-label="个人信息" aria-controls="profileMenu" aria-expanded="false" type="button"></button>
+      <div id="profileMenu" hidden><strong id="mobileName"></strong><button id="mobileLogout" type="button"><i data-i="logout"></i>退出登录</button></div>
+    </div>
+  </div>
+</div>
 <main>
 <section id="work" hidden>
-  <div class="heading"><div><p id="date"></p><h1>今日登记 <span class="count" id="total">0</span></h1></div><button class="ghost" id="refresh"><svg class="ico " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 10a8 8 0 1 0-.5 5M19.5 4v6h-6"/></svg>刷新</button></div>
-  <div class="panel worklist">
-    <form id="add" class="entry"><input name="text" aria-label="姓名或学号" maxlength="450" placeholder="姓名或 13 位学号，空格分隔" required><button class="primary"><svg class="ico " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>登记</button></form>
-    <div class="filters" id="filters" aria-label="按情况筛选">
-      <button type="button" aria-pressed="true" data-status="all">全部</button>
-      <button type="button" aria-pressed="false" data-status="pending">待核对</button>
-      <button type="button" aria-pressed="false" data-status="exception">异常</button>
-      <button type="button" aria-pressed="false" data-status="normal">正常</button>
+  <div id="dailyView" data-screen="today">
+    <div class="page-head">
+      <div><h1 tabindex="-1">今日工作台</h1><p id="mobileDate"></p></div>
+      <div class="page-tools"><button id="refresh" class="outline" type="button" aria-label="刷新登记" title="刷新登记"><i data-i="refresh"></i><span>刷新</span></button>
+        <button type="button" class="primary" id="newEntry"><i data-i="plus"></i>新增登记</button>
+      </div>
     </div>
-    <div id="rows"></div>
+    <div class="daily-layout">
+      <div class="primary-column">
+        <section class="panel worklist" aria-labelledby="listHeading">
+          <div class="table-toolbar"><h2 id="listHeading">登记名单 <span class="count" id="total">0</span></h2>
+            <label class="search"><i data-i="search"></i><input id="listSearch" type="search" placeholder="搜索姓名或学号" aria-label="搜索登记名单" autocomplete="off"></label>
+          </div>
+          <div class="filters" id="filters" role="group" aria-label="按情况筛选">
+            <button type="button" aria-pressed="true" data-status="all">全部</button>
+            <button type="button" aria-pressed="false" data-status="pending">待核对</button>
+            <button type="button" aria-pressed="false" data-status="exception">异常</button>
+            <button type="button" aria-pressed="false" data-status="normal">正常</button>
+          </div>
+          <div class="grid-head" aria-hidden="true"><span>成员</span><span>登记时间</span><span>情况</span><span>操作</span></div>
+          <div id="rows" aria-live="polite"><p class="waiting">正在读取登记…</p></div>
+          <div class="table-foot"><span><i data-i="clock"></i><span id="updated">正在同步</span></span><button type="button" id="aboutList">登记说明<i data-i="help"></i></button></div>
+        </section>
+        <details id="qq"><summary>QQ 私聊指令</summary><p>发「未签到 张三 李四」登记，发「撤销 张三」更正，发「查询」核对。仅与你绑定的 QQ 同步。</p></details>
+      </div>
+      <aside class="insights" aria-label="今日概况">
+
+        <section id="progressCard" class="panel inset"><h2>登记概况</h2></section>
+        <section id="summaryCard" class="panel inset">
+
+          <h2>校方确认</h2><p class="explain">核对登记后，请前往校方页面按实际情况确认。</p><a class="jump" href="https://jzsz.uestc.edu.cn/daily-checkin-h5/index.html?appId=294#/pages/student/fill-out-today/home/index" target="_blank" rel="noopener noreferrer">打开校方确认页<i data-i="external"></i></a>
+        </section>
+      </aside>
+    </div>
   </div>
-  <p class="note">登记仅保存在工作台，实际结果请到<a href="https://jzsz.uestc.edu.cn/daily-checkin-h5/index.html?appId=294#/pages/student/fill-out-today/home/index" target="_blank" rel="noopener noreferrer">校方确认页</a>核对。</p>
-  <details id="qq" hidden><summary>QQ 私聊指令</summary><p>发「未签到 张三 李四」登记，发「撤销 张三」更正，发「查询」核对。仅与你绑定的 QQ 同步。</p></details>
+
 </section>
-<section id="accounts" hidden>
-  <div class="heading"><div><p>工作人员</p><h1>账号管理 <span class="count" id="accountCount">0</span></h1></div><button class="primary" id="open"><svg class="ico " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>开通账号</button></div>
-  <div class="panel" id="users"></div>
-  <p class="note">每人独立管理自己的名单。激活码 24 小时内有效，仅可使用一次。</p>
+<section data-screen="help" id="helpView" hidden>
+  <div class="page-head"><h1 tabindex="-1">使用指南</h1></div>
+  <div class="panel guide-copy">
+    <h2><i data-i="book"></i>今日登记</h2>
+    <p>点击「新增登记」，输入姓名或 13 位学号。多人之间用空格或顿号分隔。登记按北京时间分日，新条目默认待核对。</p>
+    <h2><i data-i="edit"></i>修改或撤销</h2>
+    <p>在登记名单里搜索成员，点击「修改」调整情况。点击垃圾桶可撤销本站登记。遇到重名时，请改用学号区分。</p>
+    <h2><i data-i="users"></i>核对结果</h2>
+    <p>本站登记与校方确认分开记录。没有登记不代表全员已确认。遇到回执不明，请先查校方记录，避免重复操作。</p>
+    <a class="jump" href="https://jzsz.uestc.edu.cn/daily-checkin-h5/index.html?appId=294#/pages/student/fill-out-today/home/index" target="_blank" rel="noopener noreferrer">打开校方确认页<i data-i="external"></i></a>
+  </div>
+</section>
+<section id="accounts" data-screen="accounts" hidden>
+  <div class="page-head"><h1 tabindex="-1">账号管理</h1>
+    <button class="primary" id="open"><i data-i="plus"></i>开通账号</button>
+  </div>
+  <div class="panel team">
+    <div class="table-toolbar">
+      <h2>工作人员 <span class="count" id="accountCount">0</span></h2>
+      <label class="search"><i data-i="search"></i><input id="accountSearch" type="search" autocomplete="off" placeholder="搜索名称或账号" aria-label="搜索工作人员"></label>
+    </div>
+    <div class="filters" id="accountFilters" role="group" aria-label="账号状态">
+      <button type="button" data-key="all" aria-pressed="true">全部</button><button type="button" data-key="active">已启用</button>
+      <button type="button" data-key="pending">待激活</button><button type="button" data-key="disabled">已停用</button>
+    </div>
+    <div class="grid-head" aria-hidden="true"><span>工作人员</span><span>账号</span><span>状态</span><span>操作</span></div>
+    <div id="users" aria-live="polite"><p class="waiting">正在读取账号…</p></div>
+  </div>
+  <p class="subnote"><i data-i="shield"></i>每个账号只能查看自己的名单。激活码仅可使用一次，24 小时内有效。</p>
 </section>
 <div class="error" id="problem" role="alert"></div>
 </main>
+<dialog id="addDialog" aria-labelledby="addTitle">
+  <h2 id="addTitle">新增登记</h2>
+  <form id="add">
+    <label for="entryText">姓名或学号</label>
+    <textarea name="text" id="entryText" rows="3" maxlength="450" placeholder="输入姓名或 13 位学号" aria-describedby="entryHint" required autofocus></textarea>
+    <p id="entryHint">多人用空格或顿号分隔，新增成员标记为待核对。</p>
+    <p id="entryError" role="alert" class="error"></p>
+    <div class="buttons"><button id="closeEntry" type="button" class="ghost">取消</button><button class="primary" type="submit">保存登记</button></div>
+  </form>
+</dialog>
 <dialog id="modal" aria-labelledby="modalTitle"><h2 id="modalTitle">开通账号</h2>
 <form method="dialog" id="create"><label>显示名称<input required name="label" maxlength="24" placeholder="例如 一组组长"></label><label>账号<input required name="user" pattern="[a-z0-9][a-z0-9_.\-]{2,31}" maxlength="32" placeholder="3–32 位小写字母、数字或 ._-"></label></form>
 <p id="message"></p>

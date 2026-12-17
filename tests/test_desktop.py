@@ -7,10 +7,10 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from private_admin import LOCAL_ORIGIN, create_private
-from qq_inbox import Inbox
-from staff import bootstrap, create_desk
-from test_qq_inbox import ORIGIN, Client, Response
+from moondesk.private_admin import LOCAL_ORIGIN, create_private
+from moondesk.qq_inbox import Inbox
+from moondesk.staff import bootstrap, create_desk
+from tests.test_qq_inbox import ORIGIN, Client, Response
 
 
 def private_client(root, clock):

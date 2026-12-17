@@ -17,14 +17,14 @@ from argon2.exceptions import VerificationError
 from flask import Flask, abort, g, jsonify, request, send_from_directory
 from werkzeug.exceptions import HTTPException
 
-from qq_inbox import LOCAL, parse
+from moondesk.qq_inbox import LOCAL, parse
 
 COOKIE = "__Host-moon-desk"
 TTL = 7 * 86400
 INVITE_TTL = 86400
 PH = PasswordHasher(time_cost=2, memory_cost=19456, parallelism=1)
 HASH_LOCK = threading.Lock()
-STATIC = Path(__file__).resolve().parent / "desk"
+STATIC = Path(__file__).resolve().parents[1] / "desk"
 
 
 def digest(s):
@@ -59,7 +59,7 @@ def schema(root):
 
 
 def bootstrap(root, now):
-    from vault import Vault
+    from moondesk.vault import Vault
 
     Vault(root)
     schema(root)

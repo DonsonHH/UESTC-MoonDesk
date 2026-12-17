@@ -4,8 +4,8 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {mkdtempSync,rmSync,rmdirSync,writeFileSync} from 'node:fs';
 import {generateKeyPairSync} from 'node:crypto';
-import {diagnostic,loadDevice} from './device.mjs';
-import {checkAdminPages} from './verify.mjs';
+import {diagnostic,loadDevice} from '../desktop/device.mjs';
+import {checkAdminPages} from '../desktop/verify.mjs';
 
 test('Device checks distinguish missing, invalid and valid pairings',t=>{
   const folder=mkdtempSync(path.join(tmpdir(),'desk-test-'));

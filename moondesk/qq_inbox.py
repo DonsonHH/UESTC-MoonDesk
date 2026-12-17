@@ -13,9 +13,9 @@ from urllib.parse import urlsplit
 
 from flask import Flask, jsonify, request
 
-from qq_bot import event_context, verified_callback
-from vault import Vault
-from web_errors import WebError
+from moondesk.qq_bot import event_context, verified_callback
+from moondesk.vault import Vault
+from moondesk.web_errors import WebError
 
 LOCAL = timezone(timedelta(hours=8))
 LIMIT = 200
@@ -300,7 +300,7 @@ def create_receiver(config, directory, origin, proxy, reply, *, clock=time.time)
 
 
 def create_site(config, directory, origin, proxy, reply, *, clock=time.time):
-    from staff import create_desk
+    from moondesk.staff import create_desk
 
     desk = create_desk(directory, origin, proxy, Inbox(directory), clock=clock)
     if config is None:

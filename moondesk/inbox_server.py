@@ -3,7 +3,7 @@
 import queue
 import threading
 
-from qq_bot import QQError, identifier
+from moondesk.qq_bot import QQError, identifier
 
 
 class PrivateReplies:

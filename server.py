@@ -11,11 +11,11 @@ from urllib.parse import urlsplit
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-from inbox_server import PrivateReplies
-from private_admin import create_private
-from qq_bot import QQClient, identifier
-from qq_inbox import create_site
-from staff import bootstrap
+from moondesk.inbox_server import PrivateReplies
+from moondesk.private_admin import create_private
+from moondesk.qq_bot import QQClient, identifier
+from moondesk.qq_inbox import create_site
+from moondesk.staff import bootstrap
 
 
 def public_origin(raw):

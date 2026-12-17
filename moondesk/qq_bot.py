@@ -9,7 +9,7 @@ import requests
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from web_errors import WebError
+from moondesk.web_errors import WebError
 
 API = "https://api.bot.qq.com"
 

@@ -7,9 +7,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from werkzeug.test import Client
 from werkzeug.wrappers import Response
 
-from private_admin import LOCAL_ORIGIN
+from moondesk.private_admin import LOCAL_ORIGIN
 from server import initialize, make_app, public_origin
-from test_desktop import grant
+from tests.test_desktop import grant
 
 
 class PublicBuild(unittest.TestCase):

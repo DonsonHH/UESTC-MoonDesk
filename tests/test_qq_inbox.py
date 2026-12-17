@@ -9,8 +9,8 @@ from pathlib import Path
 from werkzeug.test import Client
 from werkzeug.wrappers import Response
 
-from qq_bot import signing_key
-from qq_inbox import create_receiver
+from moondesk.qq_bot import signing_key
+from moondesk.qq_inbox import create_receiver
 
 ORIGIN = "https://moon.example.test"
 BOT = {
@@ -134,7 +134,7 @@ class PrivateInbox(unittest.TestCase):
         self.assertNotIn("张*", self.out[-1][1])
 
     def test_legacy_school_routes_are_unavailable(self):
-        from qq_inbox import create_site
+        from moondesk.qq_inbox import create_site
 
         app = create_site(
             BOT,
@@ -177,7 +177,7 @@ class PrivateInbox(unittest.TestCase):
         self.assertEqual(self.out, [])
 
     def test_receipts_cannot_target_another_user_or_a_group(self):
-        from inbox_server import PrivateReplies
+        from moondesk.inbox_server import PrivateReplies
 
         calls = []
 

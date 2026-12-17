@@ -3,8 +3,8 @@
 import unittest
 from datetime import datetime
 
-from qq_inbox import LOCAL
-from receipt_policy import ReceiptConflict, check_snapshot, check_window, receipt_count
+from moondesk.qq_inbox import LOCAL
+from moondesk.receipt_policy import ReceiptConflict, check_snapshot, check_window, receipt_count
 
 
 def t(h, m=0, s=0, day=17):

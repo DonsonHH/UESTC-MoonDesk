@@ -3,6 +3,19 @@ const $ = id => document.getElementById(id);
 let me, state, saving=false, refreshing=false, replyAction, toastTimer;
 const page=location.pathname;
 const activating=page==='/desk/activate';
+const calendar=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric',weekday:'long'});
+if($('sceneDate'))$('sceneDate').textContent=calendar.format(new Date());
+if($('showPassword')){
+  const reveal=$('showPassword'),password=$('workPassword');
+  function showPassword(visible){
+    password.type=visible?'text':'password';
+    reveal.setAttribute('aria-pressed',String(visible));
+    reveal.setAttribute('aria-label',visible?'隐藏密码':'显示密码');
+  }
+  reveal.onclick=()=>showPassword(password.type==='password');
+  window.addEventListener('pagehide',()=>showPassword(false));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)showPassword(false);});
+}
 const desktop=page.startsWith('/admin');
 const managing=page==='/admin';
 const apiBase=desktop?'/admin/api/':'/desk/api/';
@@ -59,14 +72,14 @@ function editStatus(row,view){
 }
 function renderToday(v){
   if(state?.day!==v.day)filter='all';
-  state=v;$('date').textContent=v.day.replace('-',' 年 ').replace('-',' 月 ')+' 日';
+  state=v;$('date').textContent=calendar.format(new Date(v.day+'T12:00:00+08:00'));
   $('total').textContent=v.rows.length;
   const list=$('rows'); list.replaceChildren();
   const labels={all:'全部',pending:'待核对',normal:'正常',exception:'异常'};
   for(const btn of $('filters').querySelectorAll('button')){
     const key=btn.dataset.status;
     btn.setAttribute('aria-pressed',String(filter===key));
-    btn.textContent=labels[key]+' '+v.rows.filter(r=>key==='all'||r.status===key).length;
+    btn.replaceChildren(document.createTextNode(labels[key]+' '),node('span',v.rows.filter(r=>key==='all'||r.status===key).length,'filter-count'));
   }
   if(!v.rows.length){ list.append(clear('今天暂无登记')); return; }
   const visible=v.rows.filter(r=>filter==='all'||r.status===filter);
@@ -153,18 +166,18 @@ $('logout').onclick=async()=>{
 };
 if(!desktop)$('login').onsubmit=async e=>{
   e.preventDefault();
-  const b=$('loginButton');if(b.disabled)return;b.disabled=true;
+  const b=$('loginButton');if(b.disabled)return;b.disabled=true;b.setAttribute('aria-busy','true');
   const data=Object.fromEntries(new FormData(e.target));
   if(!activating)delete data.code;
   try{await call(activating?'activate':'login',data);e.target.reset();location.replace('/desk/today');}
-  catch(err){e.target.querySelector('.error').textContent=err.message;b.disabled=false;}
+  catch(err){e.target.querySelector('.error').textContent=err.message;b.disabled=false;b.removeAttribute('aria-busy');}
 };
 async function start(){
   if(activating){
     $('loginTitle').textContent='激活账号';$('tip').textContent='使用管理员发给你的激活码';
     $('codeLabel').hidden=false;$('login').elements.code.required=true;
     $('passTitle').textContent='设置工作台密码';$('login').elements.password.placeholder='至少 10 位，请勿使用学校密码';
-    $('login').elements.password.autocomplete='new-password';$('loginButton').textContent='激活并登录';
+    $('login').elements.password.autocomplete='new-password';$('loginButton').querySelector('span').textContent='激活并登录';$('switchPrompt').hidden=true;
     $('switch').href='/desk';$('switch').textContent='返回登录';
   }
   try{me=await call('me');if(!me.user)me=null;}

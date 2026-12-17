@@ -4,7 +4,19 @@
 
 这是社区维护的自托管项目。**工作台登记与学校确认分开。** 公开版不托管学校密码、微信凭据或浏览器会话，不会自动向学校提交。校方结果以[晚安成电页面](https://jzsz.uestc.edu.cn/daily-checkin-h5/index.html?appId=294#/pages/student/fill-out-today/home/index)为准。
 
-<p align="center"><img src="desk/campus.svg" alt="月夜校园" width="208"></p>
+![MoonDesk 桌面登录页，左侧为校园夜景，右侧为工作人员登录表单](docs/login.png)
+
+## 界面预览
+
+手机和电脑默认跟随系统的深浅色设置。今日登记按北京时间分日，支持按状态筛选。离开标签页时，已经展开的密码会自动隐藏。
+
+<p align="center">
+  <img src="docs/today.png" width="37%" alt="手机深色模式下的今日登记与状态筛选">
+  &nbsp;&nbsp;
+  <img src="docs/accounts.png" width="37%" alt="管理中心的账号列表和开通入口">
+</p>
+
+截图均使用虚构数据。管理中心仍需通过已配对的设备访问。
 
 ## 日常使用
 

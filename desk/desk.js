@@ -42,6 +42,7 @@ async function call(name,data){
 }
 function clearView(){
   closeWorkspace();
+  if(desktop)clearAccounts();
   me=null;state=null;serial++;$('rows').replaceChildren();$('users')?.replaceChildren();$('add').reset();
   for(const id of ['work','accounts','nav','logout'])if($(id))$(id).hidden=true;
   $('identity').textContent='';$('modal').close();if($('invite'))$('invite').textContent='';
@@ -144,6 +145,7 @@ function activateView(move=false){
   if(move){window.scrollTo(0,0);title.focus({preventScroll:true});}
 }
 function openWorkspace(){
+  if(desktop&&!managing)document.querySelector('.rail .brand').href='#today';
   $('gate').hidden=true;
   if($('access'))$('access').hidden=true;
   document.body.classList.add('signed');
@@ -159,6 +161,10 @@ function openWorkspace(){
 function closeWorkspace(){
   closeMenus();
   $('workspace').hidden=$('helpView').hidden=true;
+  $('message').textContent=$('modalError').textContent=$('problem').textContent='';
+  $('toast').hidden=true;$('toast').textContent='';
+  $('entryError').textContent='';
+  replyAction=null;filter='all';
   $('addDialog').close();$('entryText').value='';$('listSearch').value='';
   $('mobileName').textContent=$('profileLetter').textContent=$('mobileProfile').textContent='';
   $('progressCard').replaceChildren();$('summaryCard').replaceChildren();
@@ -265,7 +271,7 @@ function renderToday(v){
   for(const row of visible.reverse()){
     const item=node('div','','row');
     const meta=node('div','','person');
-    meta.append(node('strong',row.name),node('small',row.via+'登记'));
+    meta.append(node('strong',row.name),node('small',row.via+'更新'));
     const stamp=node('time',timeFmt.format(new Date(row.at*1000)),'stamp');
     const remove=action('撤销',()=>modal('撤销登记','从今天的登记中移除「'+row.name+'」？','撤销',async()=>{
       await change('remove',row.name,v); $('modal').close();
@@ -311,7 +317,7 @@ async function change(action,text,view,status){
     const data=await call('today',{action,text,day:view.day,version:view.version,status});
     if(!me)return;
     if(action==='add'){filter='all';$('listSearch').value='';}
-    renderToday(data);$('problem').textContent='';
+    renderToday(data);markUpdated();$('problem').textContent='';
     say({add:'已更新今日登记',edit:'已保存 · '+statusLabels[status],remove:'已撤销登记'}[action]);
   }catch(e){retry=e.status===409;throw e;}
   finally{setSaving(false);if(retry)await refresh();}

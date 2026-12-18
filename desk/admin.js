@@ -7,6 +7,12 @@ function showCode(name,result){
   $('invite').hidden=false;$('invite').textContent=result.code;$('cancel').textContent='完成';
 }
 let accountFilter='all',directory;
+function clearAccounts(){
+  directory=null;accountFilter='all';
+  $('accountSearch').value='';$('accountCount').textContent='0';
+  $('create').reset();$('invite').textContent='';
+  for(const filter of $('accountFilters').children)filter.querySelector('.filter-count')?.remove();
+}
 function accountState(u){
   return !u.enabled?'disabled':u.activated?'active':'pending';
 }
@@ -36,6 +42,7 @@ function renderAccounts(v){
     function edit(act,title,detail){
       modal(title,detail,'确认'+title,async()=>{
         const r=await call('accounts/'+u.id,{action:act});
+        if(!me)return;
         if(act==='reset')showCode(u.user,r);else{$('modal').close();say('已更新账号状态');}
         await refresh();
       });
@@ -59,5 +66,6 @@ $('create').onsubmit=e=>{e.preventDefault();$('accept').click();};
 $('open').onclick=()=>modal('开通账号','工作人员将自行设置密码。','生成激活码',async()=>{
   const form=$('create'); if(!form.reportValidity())return;
   const data=Object.fromEntries(new FormData(form));const r=await call('accounts',data);
+  if(!me)return;
   showCode(data.user,r);await refresh();
 },true);

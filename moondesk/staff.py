@@ -9,6 +9,7 @@ import threading
 import time
 from contextlib import contextmanager
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -25,6 +26,36 @@ INVITE_TTL = 86400
 PH = PasswordHasher(time_cost=2, memory_cost=19456, parallelism=1)
 HASH_LOCK = threading.Lock()
 STATIC = Path(__file__).resolve().parents[1] / "desk"
+PUBLIC_FILES = {
+    "campus.svg": "image/svg+xml",
+    "desk.css": "text/css",
+    "desk.js": "text/javascript",
+}
+
+
+@lru_cache(maxsize=2)
+def _load_assets(folder, stamps):
+    # The stylesheet uses relative URLs. Version all three files as a unit.
+    files = {name: (folder / name).read_bytes() for name in PUBLIC_FILES}
+    hashes = b"".join(hashlib.sha256(data).digest() for data in files.values())
+    return hashlib.sha256(hashes).hexdigest()[:24], files
+
+
+def assets(folder):
+    stamps = tuple(
+        (s.st_ino, s.st_size, s.st_mtime_ns)
+        for s in ((folder / name).stat() for name in PUBLIC_FILES)
+    )
+    return _load_assets(folder, stamps)
+
+
+def public_page():
+    version, _ = assets(STATIC)
+    prefix = f"/desk/assets/{version}/"
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    return html.replace("/desk/assets/", prefix).replace(
+        "</title>", f'</title><link rel="preload" as="image" href="{prefix}campus.svg">', 1
+    )
 
 
 def digest(s):
@@ -222,6 +253,13 @@ def create_desk(
                 "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
             }
         )
+        if (
+            not desktop
+            and request.endpoint == "public_asset"
+            and r.status_code in (200, 304)
+            and "Set-Cookie" not in r.headers
+        ):
+            r.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         return r
 
     @app.errorhandler(HTTPException)
@@ -243,9 +281,27 @@ def create_desk(
         return jsonify(ok=True)
 
     def screen():
-        return send_from_directory(
-            STATIC, "admin.html" if desktop else "index.html", conditional=False
-        )
+        if desktop:
+            return send_from_directory(STATIC, "admin.html", conditional=False)
+        return public_page()
+
+    if not desktop:
+        @app.get("/desk/assets/<version>/<asset>")
+        def public_asset(version, asset):
+            if asset not in PUBLIC_FILES or not re.fullmatch("[0-9a-f]{24}", version):
+                abort(404)
+            current, files = assets(STATIC)
+            if current != version:
+                # A previous, explicitly staged bundle may outlive a deployment.
+                try:
+                    current, files = assets(STATIC / ".previous")
+                except OSError:
+                    abort(404)
+                if current != version:
+                    abort(404)
+            response = app.response_class(files[asset], mimetype=PUBLIC_FILES[asset])
+            response.set_etag(version + "-" + asset)
+            return response.make_conditional(request)
 
     for page in (
         ("/admin", "/admin/today")
@@ -256,7 +312,7 @@ def create_desk(
 
     @app.get(prefix + "/assets/<asset>")
     def asset_file(asset):
-        if asset not in {"desk.css", "desk.js", "campus.svg"} and not (
+        if asset not in PUBLIC_FILES and not (
             desktop and asset == "admin.js"
         ):
             abort(404)
@@ -392,8 +448,6 @@ def create_desk(
             signed_in(db, now, admin=True)
             if request.method == "HEAD":
                 # Test desktop access without loading the staff list or parsing a write.
-                return "", 200, {"Content-Type": "application/json"}
-            if request.method == "HEAD":
                 return "", 200, {"Content-Type": "application/json"}
             if request.method == "GET":
                 rows = db.execute("""SELECT id,username as user,label,enabled,expires,

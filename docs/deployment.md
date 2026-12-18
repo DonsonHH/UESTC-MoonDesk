@@ -15,6 +15,14 @@ python -m tests.smoke
 
 在 Windows PowerShell 中，激活虚拟环境用 `.\.venv\Scripts\Activate.ps1`。冒烟测试使用临时目录、临时设备密钥和本机空闲端口 8472、8473，不需要学校账号或 QQ 密钥。请在启动正式服务前运行。
 
+如需在浏览器中验证开通账号、激活、登记和停用，可在同一虚拟环境运行以下可选测试。测试使用临时数据库，拦截所有外部请求。
+
+```sh
+python -m pip install "playwright>=1.50,<2"
+python -m playwright install chromium
+python -m tests.ui_smoke
+```
+
 ## 自托管
 
 ### 1. 在管理员的电脑上配对
@@ -77,3 +85,11 @@ node desktop/launch.mjs
 给工作人员端启动命令增加 `--qq-file /path/to/private.json`。在 QQ 开放平台订阅单聊事件，回调地址为公网域名下的 `/api/qq/callback/<callback_key>`。启用前请在代理中关闭该路径的访问日志。群消息和其他账号的私聊均不处理。
 
 使用前请阅读[安全说明](../SECURITY.md)。
+
+## 升级与缓存
+
+先备份状态目录，将新版本解压到独立目录。启动时沿用原来的 `--state`，不要重复执行 `init`。保留最近可用的旧版本，便于回滚。
+
+只有带版本号的公开样式、脚本和校园插画允许长期缓存。HTML、管理端、接口和错误响应都应保留 `no-store`。代理不要覆盖这些响应头。
+
+若要让升级前打开的页面仍能加载旧资源，切换前将上一版的 `desk.css`、`desk.js` 和 `campus.svg` 从旧版 `desk/` 复制到新版 `desk/.previous/`。服务按文件内容校验版本。首次使用带版本号资源的版本时无需复制。

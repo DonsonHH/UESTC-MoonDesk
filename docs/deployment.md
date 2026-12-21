@@ -23,6 +23,20 @@ python -m playwright install chromium
 python -m tests.ui_smoke
 ```
 
+## 只读检查
+
+在本地读取工作台日志。工具只输出错误分类和计数，不会上传文件或发送消息。
+
+~~~sh
+python -m moondesk.diagnostics /path/to/moondesk.log
+~~~
+
+发现私聊回调失败、回复排队失败、发送结果不明或后台异常时，命令返回非零退出码。文件读取失败时，输出中的 `collection_ok` 为假，计数为空。检查通过只说明输入中没有匹配的错误，无法证明收件人已读消息。
+
+如果另有账号状态采集程序，可追加 `--probe /path/to/status.json`。文件只需提供 `bound` 和 `live_state`。已绑定但状态不可达会使检查失败。明确读到「仅会话可用」表示采集成功，不能据此判断授权能否续期。
+
+集成方可使用 `moondesk.receipt_policy` 的两个独立检查。`authorization_is_current` 要求操作开始与生效前的授权版本相同，重新授权时需生成新版本。`preflight_retry_allowed` 只允许重试明确标为暂时故障、无需重新授权且尚未尝试写入的操作。两个检查都不会发起请求。
+
 ## 自托管
 
 ### 1. 在管理员的电脑上配对

@@ -9,6 +9,16 @@ class ReceiptConflict(ValueError):
     """No current, unambiguous evidence for the requested school operation."""
 
 
+def authorization_is_current(started, current, *, enabled):
+    """Match an opaque authorization revision, never an account name alone."""
+    return bool(enabled is True and started and current and started == current)
+
+
+def preflight_retry_allowed(*, retryable, needs_reauthorization, write_attempted):
+    """A missing or ambiguous signal must never authorize a second attempt."""
+    return retryable is True and needs_reauthorization is False and write_attempted is False
+
+
 def check_window(timestamp, expected_day):
     local = datetime.fromtimestamp(timestamp, LOCAL)
     if local.date().isoformat() != expected_day:
